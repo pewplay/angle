@@ -3,29 +3,31 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0a0a0f">
+  <meta name="theme-color" content="#0f2e33">
   <title>Angle</title>
   <script src="ui/pewplay-theme.js"></script>
   <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="ui/pewplay-estetica.css">
 </head>
 <body>
   <main id="app">
     <section id="play" class="hidden" aria-label="Angle game">
-      <header id="head">
-        <div class="stat"><span class="stat-label">Streak</span><span id="streak" class="stat-value">0</span></div>
-        <div class="stat"><span class="stat-label">Best</span><span id="best" class="stat-value">0</span></div>
-        <div class="stat"><span class="stat-label">Score</span><span id="score" class="stat-value">0</span></div>
-        <div class="topbar">
-          <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
-          </button>
-          <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
-          </button>
+      <div id="hud-mode">
+        <div class="mode-name" id="hud-mode-name">Full Turn</div>
+        <div class="mode-sub">Best streak <span id="best">0</span> · 4 guesses</div>
+      </div>
+
+      <div id="scoreboard" aria-live="off">
+        <div class="sb-side left">
+          <div class="sb-name">Streak</div>
+          <div class="sb-score" id="streak">0</div>
         </div>
-      </header>
+        <div class="sb-mid"><span>HOW WIDE?</span><span>HOT-OR-COLD HINTS</span><span class="sb-sub" id="sb-range">0°–359°</span></div>
+        <div class="sb-side right">
+          <div class="sb-name">Score</div>
+          <div class="sb-score" id="score">0</div>
+        </div>
+      </div>
 
       <div id="stage">
         <div id="board-wrap">
@@ -63,26 +65,38 @@
       </div>
     </section>
 
+    <div class="topbar">
+      <button id="btn-fullscreen" class="pp-iconbtn" type="button" aria-label="Enter fullscreen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="btn-pause" class="pp-iconbtn hidden" type="button" aria-label="Pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+      </button>
+      <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
     <section id="start" class="pp-start" aria-labelledby="start-title">
       <div class="pp-start-inner">
         <header class="pp-start-head">
-          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#241b4d"/><path d="M14 40 A26 26 0 0 1 38 16" fill="none" stroke="#ff6b5e" stroke-width="4" stroke-linecap="round"/><path d="M14 40 L44 40" stroke="#2ea8a0" stroke-width="4" stroke-linecap="round"/><path d="M14 40 L34 12" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><circle cx="14" cy="40" r="4" fill="#fff"/></svg>
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#123a40"/><path d="M14 40 A26 26 0 0 1 38 16" fill="none" stroke="#ff6b5e" stroke-width="4" stroke-linecap="round"/><path d="M14 40 L44 40" stroke="#2ea8a0" stroke-width="4" stroke-linecap="round"/><path d="M14 40 L34 12" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><circle cx="14" cy="40" r="4" fill="#fff"/></svg>
           <div>
             <h1 id="start-title" class="pp-start-title">Angle</h1>
-            <p class="pp-start-lead">Trust your eye: estimate the coral angle in degrees. Four guesses, hot-or-cold hints, and a streak to protect.</p>
+            <p class="pp-start-lead">Trust your eye: estimate the coral angle in degrees, from the teal ray to the gold ray. Four guesses, hot-or-cold hints, and a streak to protect — it sits big at the top centre while you play.</p>
           </div>
         </header>
         <div class="pp-modes">
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#241b4d"/><circle cx="80" cy="45" r="34" fill="none" stroke="#4a3f8f" stroke-width="2"/><path d="M80 45 L114 45 A34 34 0 0 0 56 21 Z" fill="rgba(255,107,94,.28)"/><path d="M80 45 L118 45" stroke="#2ea8a0" stroke-width="5" stroke-linecap="round"/><path d="M80 45 L53 18" stroke="#f2c14e" stroke-width="5" stroke-linecap="round"/><path d="M114 45 A34 34 0 0 0 56 21" fill="none" stroke="#ff6b5e" stroke-width="5" stroke-linecap="round"/><circle cx="80" cy="45" r="5" fill="#fff"/></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 320 120" aria-hidden="true"><rect width="320" height="120" fill="#123a40"/><circle cx="160" cy="60" r="46" fill="none" stroke="#2c6b72" stroke-width="2"/><path d="M160 60 L206 60 A46 46 0 0 0 128 27 Z" fill="rgba(255,107,94,.28)"/><path d="M160 60 L212 60" stroke="#2ea8a0" stroke-width="6" stroke-linecap="round"/><path d="M160 60 L123 22" stroke="#f2c14e" stroke-width="6" stroke-linecap="round"/><path d="M206 60 A46 46 0 0 0 128 27" fill="none" stroke="#ff6b5e" stroke-width="6" stroke-linecap="round"/><circle cx="160" cy="60" r="6" fill="#fff"/></svg>
             <h2 class="pp-mode-title">Full Turn</h2>
-            <p class="pp-mode-text">The classic challenge: any angle from 0° to 359°, even wider than a half turn. Four guesses per angle.</p>
+            <p class="pp-mode-text">The classic challenge: any angle from 0° to 359°, even wider than a half turn. Four guesses per angle, guides at 90° steps if you want them.</p>
             <button id="btn-full" class="pp-btn primary" type="button">Start guessing</button>
           </article>
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#241b4d"/><circle cx="80" cy="48" r="34" fill="none" stroke="#4a3f8f" stroke-width="2"/><path d="M80 48 L114 48 A34 34 0 0 0 80 14 Z" fill="rgba(255,107,94,.28)"/><path d="M80 48 L118 48" stroke="#2ea8a0" stroke-width="5" stroke-linecap="round"/><path d="M80 48 L80 10" stroke="#f2c14e" stroke-width="5" stroke-linecap="round"/><path d="M114 48 A34 34 0 0 0 80 14" fill="none" stroke="#ff6b5e" stroke-width="5" stroke-linecap="round"/><circle cx="80" cy="48" r="5" fill="#fff"/></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 320 120" aria-hidden="true"><rect width="320" height="120" fill="#123a40"/><circle cx="160" cy="64" r="46" fill="none" stroke="#2c6b72" stroke-width="2"/><path d="M160 64 L206 64 A46 46 0 0 0 160 18 Z" fill="rgba(255,107,94,.28)"/><path d="M160 64 L212 64" stroke="#2ea8a0" stroke-width="6" stroke-linecap="round"/><path d="M160 64 L160 12" stroke="#f2c14e" stroke-width="6" stroke-linecap="round"/><path d="M206 64 A46 46 0 0 0 160 18" fill="none" stroke="#ff6b5e" stroke-width="6" stroke-linecap="round"/><circle cx="160" cy="64" r="6" fill="#fff"/></svg>
             <h2 class="pp-mode-title">Half Turn</h2>
-            <p class="pp-mode-text">A gentler warm-up for students: angles from 0° to 180° only, with its own streak and best.</p>
+            <p class="pp-mode-text">A gentler warm-up for students: angles from 0° to 180° only, with its own streak and best streak, shown top-left.</p>
             <button id="btn-half" class="pp-btn primary" type="button">Warm up</button>
           </article>
         </div>
@@ -93,7 +107,7 @@
     <div id="overlay" class="pp-overlay hidden">
       <div class="pp-panel" role="dialog" aria-labelledby="ov-name">
         <div class="pp-head">
-          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#241b4d"/><path d="M14 40 A26 26 0 0 1 38 16" fill="none" stroke="#ff6b5e" stroke-width="4" stroke-linecap="round"/><path d="M14 40 L44 40" stroke="#2ea8a0" stroke-width="4" stroke-linecap="round"/><path d="M14 40 L34 12" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><circle cx="14" cy="40" r="4" fill="#fff"/></svg>
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#123a40"/><path d="M14 40 A26 26 0 0 1 38 16" fill="none" stroke="#ff6b5e" stroke-width="4" stroke-linecap="round"/><path d="M14 40 L44 40" stroke="#2ea8a0" stroke-width="4" stroke-linecap="round"/><path d="M14 40 L34 12" stroke="#f2c14e" stroke-width="4" stroke-linecap="round"/><circle cx="14" cy="40" r="4" fill="#fff"/></svg>
           <div id="ov-title" class="pp-eyebrow"></div>
           <h1 id="ov-name" class="pp-title">Angle</h1>
         </div>
@@ -106,6 +120,5 @@
     </div>
   </main>
   <script src="game.js"></script>
-  <script src="ui/pewplay-estetica.js"></script>
 </body>
 </html>
