@@ -1,7 +1,9 @@
 'use strict';
 /* Angle — stima l'angolo in gradi. Implementazione originale PewPlay:
    goniometro su canvas, due modi (giro completo / mezzo giro), quattro
-   tentativi con indizi caldo-freddo, serie e record salvati sul dispositivo. */
+   tentativi con indizi caldo-freddo, serie e record salvati sul dispositivo.
+   HUD senza barre: modalità alto-sinistra, serie/punteggio grandi
+   alto-centro, fullscreen rosso alto-destra anche in menu. */
 
 var $ = function (id) { return document.getElementById(id); };
 var PREFIX = 'angle:';
@@ -81,13 +83,13 @@ var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matche
 function palette() {
   var light = document.documentElement.getAttribute('data-theme') === 'light';
   return light ? {
-    ring: '#a79ae0', tick: '#8d7fd6', guide: 'rgba(106,74,240,.45)',
+    bg1: '#f2f8f4', bg2: '#dcebe4', ring: '#7fb3a8', tick: '#5d968c', guide: 'rgba(29,122,114,.45)',
     wedge: 'rgba(255,90,74,.20)', arc: '#e5483a', base: '#1d8a80',
-    ray: '#c78f0a', vertex: '#241b4d', vertexRing: '#ffffff', label: '#241b4d'
+    ray: '#c78f0a', vertex: '#123a40', vertexRing: '#ffffff', label: '#123a40', dot: 'rgba(18,58,64,.10)'
   } : {
-    ring: '#4a3f8f', tick: '#6a5cc0', guide: 'rgba(180,168,245,.40)',
+    bg1: '#17545c', bg2: '#0b2429', ring: '#2c6b72', tick: '#4b9296', guide: 'rgba(140,210,200,.40)',
     wedge: 'rgba(255,107,94,.22)', arc: '#ff6b5e', base: '#2ea8a0',
-    ray: '#f2c14e', vertex: '#ffffff', vertexRing: '#241b4d', label: '#ffffff'
+    ray: '#f2c14e', vertex: '#ffffff', vertexRing: '#0f2e33', label: '#ffffff', dot: 'rgba(255,255,255,.07)'
   };
 }
 function fitCanvas() {
@@ -111,15 +113,29 @@ function draw() {
   var cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.42;
   ctx.clearRect(0, 0, w, h);
   ctx.lineCap = 'round';
+  var bg = ctx.createRadialGradient(cx, cy, R * 0.1, cx, cy, R * 1.55);
+  bg.addColorStop(0, p.bg1); bg.addColorStop(1, p.bg2);
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+  /* griglia di punti tenue: il campo è pieno, non vuoto */
+  ctx.fillStyle = p.dot;
+  var step = R * 0.16;
+  for (var gx = step / 2; gx < w; gx += step)
+    for (var gy = step / 2; gy < h; gy += step) {
+      ctx.beginPath(); ctx.arc(gx, gy, Math.max(1.4, R * 0.006), 0, Math.PI * 2); ctx.fill();
+    }
+  /* anello interno del goniometro */
+  ctx.strokeStyle = p.ring; ctx.lineWidth = Math.max(1.5, R * 0.008);
+  ctx.beginPath(); ctx.arc(cx, cy, R * 0.82, 0, Math.PI * 2); ctx.stroke();
 
   /* anello del goniometro e tacche ogni 30 gradi */
   ctx.strokeStyle = p.ring; ctx.lineWidth = Math.max(2, R * 0.012);
   ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
   ctx.strokeStyle = p.tick;
-  for (var t = 0; t < 360; t += 30) {
-    var a1 = point(cx, cy, R * 0.94, state.base + t);
+  for (var t = 0; t < 360; t += 10) {
+    var major = t % 30 === 0;
+    var a1 = point(cx, cy, R * (major ? 0.925 : 0.96), state.base + t);
     var a2 = point(cx, cy, R, state.base + t);
-    ctx.lineWidth = Math.max(2, R * 0.014);
+    ctx.lineWidth = Math.max(major ? 2 : 1.2, R * (major ? 0.014 : 0.007));
     ctx.beginPath(); ctx.moveTo(a1[0], a1[1]); ctx.lineTo(a2[0], a2[1]); ctx.stroke();
   }
 
@@ -140,7 +156,9 @@ function draw() {
 
   /* spicchio dell'angolo (sweep antiorario = angoli canvas negativi) */
   if (state.angle > 0) {
-    ctx.fillStyle = p.wedge;
+    var wg = ctx.createRadialGradient(cx, cy, R * 0.05, cx, cy, arcR);
+    wg.addColorStop(0, 'rgba(255,107,94,.34)'); wg.addColorStop(1, p.wedge);
+    ctx.fillStyle = wg;
     ctx.beginPath();
     ctx.moveTo(cx, cy);
     ctx.arc(cx, cy, arcR, -start * Math.PI / 180, -end * Math.PI / 180, true);
@@ -185,6 +203,8 @@ function bandFor(diff) {
   return BANDS[BANDS.length - 1];
 }
 function refreshStats() {
+  $('hud-mode-name').textContent = MODES[state.mode].label;
+  $('sb-range').textContent = '0°–' + MODES[state.mode].max + '°';
   $('streak').textContent = state.streak[state.mode];
   $('best').textContent = state.best[state.mode];
   $('score').textContent = state.score;
@@ -258,6 +278,7 @@ function startMode(mode) {
   state.score = 0;
   $('start').classList.add('hidden');
   $('play').classList.remove('hidden');
+  $('btn-pause').classList.remove('hidden');
   hideOverlay();
   newRound();
 }
@@ -265,7 +286,9 @@ function toMenu() {
   state.paused = false;
   hideOverlay();
   $('play').classList.add('hidden');
+  $('btn-pause').classList.add('hidden');
   $('start').classList.remove('hidden');
+  $('start').scrollTop = 0;
   refreshRecord();
 }
 function persistStreak() {
@@ -416,9 +439,10 @@ $('ov-secondary').addEventListener('click', function () { this.blur(); toMenu();
 
 document.addEventListener('keydown', function (ev) {
   if (ev.key === ' ' || ev.key.indexOf('Arrow') === 0) ev.preventDefault();
+  if (ev.key === 'Escape' && fsElement()) return; /* Esc esce dal fullscreen, niente pausa */
   var overlayOpen = !$('overlay').classList.contains('hidden');
   if (overlayOpen) {
-    if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); $('ov-primary').click(); }
+    if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Escape') { ev.preventDefault(); $('ov-primary').click(); }
     return;
   }
   if ($('play').classList.contains('hidden')) return;
@@ -444,6 +468,33 @@ if (window.ResizeObserver) {
   }).observe($('board-wrap'));
 }
 document.addEventListener('pewplay-theme', draw);
+
+/* ---------- fullscreen: pulsante rosso dentro il gioco, anche in menu ----------
+   Safari iPhone non ha il fullscreen degli elementi: pulsante nascosto.
+   Se la richiesta viene rifiutata (iframe senza allowfullscreen) si nasconde. */
+var btnFs = $('btn-fullscreen');
+function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+function fsSupported() {
+  var el = document.documentElement;
+  return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+            (el.requestFullscreen || el.webkitRequestFullscreen));
+}
+function syncFs() { btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+if (!fsSupported()) btnFs.classList.add('hidden');
+document.addEventListener('fullscreenchange', syncFs);
+document.addEventListener('webkitfullscreenchange', syncFs);
+btnFs.addEventListener('click', function () {
+  this.blur();
+  try {
+    var pr;
+    if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+    else {
+      var el = document.documentElement;
+      pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+    }
+    if (pr && pr.catch) pr.catch(function () { btnFs.classList.add('hidden'); });
+  } catch (err) { btnFs.classList.add('hidden'); }
+});
 
 refreshRecord();
 refreshSound();
